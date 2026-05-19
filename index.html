@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Korean for International Students</title>
+    <meta name="description" content="Learn essential Korean expressions for campus life, classes, assignments, and conversations.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="logo" id="home-link">🎓 Campus Korean</h1>
+            <nav class="header-nav">
+                <button id="review-link" class="icon-btn" aria-label="Review Bookmarks">⭐</button>
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Dark Mode">🌙</button>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="container">
+            <!-- Dynamic content will be injected here by app.js -->
+        </main>
+
+        <!-- Image Modal -->
+        <div id="image-modal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;">
+            <div class="modal-content" style="background: var(--bg-secondary); padding: 2rem; border-radius: var(--radius-lg); max-width: 800px; width: 90%; max-height: 90vh; overflow-y: auto; position: relative;">
+                <span class="close-modal" style="position: absolute; top: 1rem; right: 1.5rem; font-size: 2rem; color: var(--text-secondary); cursor: pointer; line-height: 1;">&times;</span>
+                <img id="modal-image" src="" alt="Tutorial Step" style="width: 100%; max-height: 60vh; object-fit: contain; border-radius: var(--radius-md); margin-top: 1rem;">
+                <p id="modal-description" style="margin-top: 1.5rem; font-size: 1.2rem; color: var(--text-primary); text-align: center; font-weight: 500;"></p>
+            </div>
+        </div>
+
+        <!-- Templates (Hidden from DOM) -->
+        <template id="home-template">
+            <div class="hero-section">
+                <h2>Welcome to Campus Life!</h2>
+                <p>Master the Korean expressions you need for a successful academic journey.</p>
+            </div>
+            <div class="category-grid" id="category-container"></div>
+        </template>
+
+        <template id="category-card-template">
+            <div class="category-card" tabindex="0">
+                <div class="card-icon"></div>
+                <h3 class="card-title"></h3>
+                <p class="card-desc"></p>
+            </div>
+        </template>
+
+        <template id="category-view-template">
+            <div class="category-header">
+                <button class="back-btn" id="back-to-home">← Back</button>
+                <h2 id="category-title"></h2>
+                <div class="actions">
+                    <button class="btn btn-primary" id="start-quiz-btn">Take a Quiz</button>
+                    <button class="btn btn-secondary" id="start-chat-btn" style="background:var(--bg-glass); border:1px solid var(--text-accent); color:var(--text-primary); margin-left:10px;">🤖 AI 대화 연습</button>
+                </div>
+            </div>
+            <div class="expression-list" id="expression-container"></div>
+        </template>
+
+        <template id="expression-card-template">
+            <div class="expression-card">
+                <div class="expression-content">
+                    <img class="expression-image" src="" alt="Expression Context" style="display: none; width: 100%; max-height: 200px; object-fit: contain; border-radius: var(--radius-md); margin-bottom: 1rem; border: 1px solid var(--border); background: #000;">
+                    <h3 class="korean-text"></h3>
+                    <p class="english-text"></p>
+                </div>
+                <div class="expression-actions">
+                    <button class="icon-btn play-audio-btn" aria-label="Play Audio">🔊</button>
+                    <button class="icon-btn bookmark-btn" aria-label="Bookmark">⭐</button>
+                </div>
+            </div>
+        </template>
+
+        <template id="guide-card-template">
+            <div class="expression-card guide-card" style="cursor: pointer;">
+                <div class="expression-content">
+                    <h3 class="guide-title korean-text"></h3>
+                    <p class="guide-click-hint" style="color: var(--text-accent); font-size: 0.95rem; margin-top: 0.5rem; font-weight: 500;">클릭하여 사진 및 설명 보기 (Click to view image and details)</p>
+                </div>
+                <div class="expression-actions">
+                    <button class="icon-btn" aria-label="View Details" style="pointer-events: none;">🖼️</button>
+                </div>
+            </div>
+        </template>
+
+        <template id="quiz-view-template">
+            <div class="quiz-container">
+                 <div class="category-header">
+                    <button class="back-btn" id="back-to-category">← Back</button>
+                    <h2>Quiz Time!</h2>
+                </div>
+                <div class="quiz-card" id="quiz-card">
+                    <div class="quiz-progress">Question <span id="current-q">1</span> of <span id="total-q"></span></div>
+                    <h3 class="quiz-question" id="quiz-question-text"></h3>
+                    <div class="quiz-options" id="quiz-options-container"></div>
+                </div>
+                <div class="quiz-results" id="quiz-results" style="display: none;">
+                    <h3>Quiz Completed! 🎉</h3>
+                    <p>Your Score: <span id="score-text"></span></p>
+                    <button class="btn btn-primary" id="retry-quiz-btn">Retry Quiz</button>
+                </div>
+            </div>
+        </template>
+
+        <template id="chat-view-template">
+            <div class="chat-container" style="max-width: 600px; margin: 0 auto; height: 75vh; display: flex; flex-direction: column; background: var(--bg-secondary); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden;">
+                <div class="category-header" style="padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); margin: 0;">
+                    <button class="back-btn" id="back-to-category-from-chat">← Back</button>
+                    <h2 id="chat-title" style="font-size: 1.25rem; margin: 0;"></h2>
+                    <div style="width: 60px;"></div> <!-- Spacer for centering -->
+                </div>
+                <div class="chat-messages" id="chat-messages" style="flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Messages will be injected here -->
+                </div>
+                <div class="chat-input-area" id="chat-input-area" style="padding: 1rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 0.5rem; background: var(--bg-primary); align-items: center;">
+                    <input type="text" id="chat-text-input" placeholder="답변을 입력하세요..." autocomplete="off" style="flex: 1; padding: 0.75rem 1rem; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.1); background: var(--bg-secondary); color: var(--text-primary); outline: none; font-size: 1rem;">
+                    <button id="chat-send-btn" class="btn btn-primary" style="padding: 0.75rem 1.25rem; white-space: nowrap;">전송</button>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./mockData.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
